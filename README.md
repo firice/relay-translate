@@ -8,6 +8,7 @@
 [![license](https://img.shields.io/github/license/firice/relay-translate?style=flat-square&color=34d399)](LICENSE)
 [![image](https://img.shields.io/badge/ghcr.io-image-4f8cff?style=flat-square&logo=docker&logoColor=white)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
 [![platform](https://img.shields.io/badge/platform-amd64%20%7C%20arm64-lightgrey?style=flat-square)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
+[![linux.do](https://img.shields.io/badge/community-linux.do-0f172a?style=flat-square)](https://linux.do)
 
 不用申请 Key 的翻译接口。几路引擎自动切换，同时讲 **OpenAI 协议** 和 **DeepLX / DeepL 协议**，陪读蛙、沉浸式翻译、Pot 填上地址就能用。
 
@@ -71,6 +72,10 @@ IMAGE_OWNER=firice docker compose -f docker-compose.ghcr.yml up -d
 - 用的是各家公开的免费通道，**没有 SLA**，偶尔某个引擎抽风会自动换下一个，不用管。
 - 不记录原文，也不记录访问者 IP。
 - 仅供个人学习自用，请遵守各上游服务的条款。
+
+## 致谢
+
+感谢 [LINUX DO](https://linux.do) 社区 —— 项目的想法、测试和反馈都来自那里的讨论。
 
 ## 免责
 
