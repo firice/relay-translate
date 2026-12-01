@@ -1,0 +1,14 @@
+{
+  "name": "relay-translate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "译站 Relay：不用 Key 的翻译接口，兼容 OpenAI 与 DeepLX / DeepL 协议",
+  "main": "server.js",
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "LOG_LEVEL=debug node server.js"
+  },
+  "license": "MIT"
+}

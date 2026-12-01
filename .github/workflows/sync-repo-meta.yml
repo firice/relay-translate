@@ -1,0 +1,60 @@
+name: Sync repo meta
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-meta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fill in owner and repo
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, pathlib
+
+          owner = os.environ["OWNER"].lower()
+          repo = os.environ["REPO"].lower()
+
+          compose = pathlib.Path("docker-compose.ghcr.yml")
+          text = compose.read_text()
+          text = re.sub(
+              r"ghcr\.io/\$\{IMAGE_OWNER:-[^}]*\}/[^:]+:",
+              "ghcr.io/${IMAGE_OWNER:-" + owner + "}/" + repo + ":",
+              text,
+          )
+          compose.write_text(text)
+
+          readme = pathlib.Path("README.md")
+          text = readme.read_text()
+          text = re.sub(r"IMAGE_OWNER=[^\s]+", "IMAGE_OWNER=" + owner, text)
+          text = text.replace("__REPO_SLUG__", owner + "/" + repo)
+          text = text.replace("__REPO_NAME__", repo)
+          readme.write_text(text)
+          print("owner:", owner, "repo:", repo)
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "metadata already up to date"
+            exit 0
+          fi
+          git add docker-compose.ghcr.yml README.md
+          git commit -m "chore: point image at ${{ github.repository_owner }}/${{ github.event.repository.name }} [skip ci]"
+          git push

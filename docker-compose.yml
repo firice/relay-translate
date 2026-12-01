@@ -1,0 +1,22 @@
+services:
+  relay:
+    build: .
+    image: relay-translate:latest
+    container_name: relay-translate
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      PORT: "3100"
+      DEFAULT_MT_CHANNEL: "microsoft"
+      DEFAULT_LLM_CHANNEL: "bilibili"
+      FALLBACK: "1"
+      FALLBACK_ORDER: "microsoft,volcengine,google,bilibili"
+      DEFAULT_TARGET_LANG: "zh-Hans"
+      ACCESS_TOKEN: ""
+      LOG_LEVEL: "info"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

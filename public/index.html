@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>译站 Relay · 不用 Key 的翻译接口</title>
+<style>
+:root{--bg:#0d1117;--panel:#151b24;--panel2:#1b232e;--line:#263041;--text:#e8edf5;--muted:#93a1b5;--brand:#4f8cff;--brand2:#8b5cf6;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--radius:14px}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fb;--panel:#ffffff;--panel2:#f2f5fa;--line:#e2e8f0;--text:#121a26;--muted:#5b6b82;--brand:#2563eb;--brand2:#7c3aed}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--brand);text-decoration:none}
+header{padding:34px 20px 22px;background:radial-gradient(1200px 380px at 12% -30%,rgba(79,140,255,.30),transparent),radial-gradient(900px 320px at 88% -40%,rgba(139,92,246,.26),transparent);border-bottom:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.3px}
+.sub{color:var(--muted);margin:0;font-size:14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+main{max-width:1080px;margin:22px auto 60px;padding:0 20px;display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:8px 14px;border-radius:10px;font-size:14px;transition:.15s}
+.tab.active{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+textarea,input,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;outline:none}
+textarea{min-height:132px;resize:vertical}
+textarea:focus,select:focus,input:focus{border-color:var(--brand)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+@media (max-width:720px){.row{grid-template-columns:1fr}}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button{cursor:pointer;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 18px}
+button.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
+#out{margin-top:16px;display:none}
+.result{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;min-height:64px}
+.meta{margin-top:10px;font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.meta b{color:var(--text);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;margin:10px 0 0}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:14px;margin:18px 0 6px;color:var(--muted)}
+.muted{color:var(--muted)}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.pill.err{color:var(--err);border-color:rgba(248,113,113,.4)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px}
+@media (max-width:720px){.kv{grid-template-columns:1fr}}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 40px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>译站 Relay</h1>
+  <p class="sub">一个不用申请 Key 的翻译接口：多路引擎自动切换，同时说 <b>OpenAI 协议</b> 和 <b>DeepLX / DeepL 协议</b>，陪读蛙、沉浸式翻译、Pot 填上地址就能用。</p>
+  <div class="badges">
+    <span class="badge">POST /v1/chat/completions</span>
+    <span class="badge">POST /translate</span>
+    <span class="badge">POST /v2/translate</span>
+    <span class="badge">GET /v1/models</span>
+  </div>
+</div></header>
+<main>
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" data-mode="mt">机器翻译 · DeepLX</button>
+      <button class="tab" data-mode="llm">大模型翻译 · OpenAI</button>
+      <button class="tab" data-mode="compare">多渠道对比</button>
+    </div>
+    <label for="src">原文</label>
+    <textarea id="src" spellcheck="false">The quick brown fox jumps over the lazy dog. Consistency is the key to reliable translation quality.</textarea>
+    <div class="row">
+      <div><label for="srcLang">源语言</label><select id="srcLang"></select></div>
+      <div><label for="tgtLang">目标语言</label><select id="tgtLang"></select></div>
+      <div><label for="channel">渠道 / 模型前缀</label><select id="channel"></select></div>
+    </div>
+    <div class="actions">
+      <button id="run" class="primary">翻译</button>
+      <button id="copy">复制结果</button>
+      <button id="swap">互换语言</button>
+      <span id="status" class="muted"></span>
+    </div>
+    <div id="out">
+      <div class="result" id="result"></div>
+      <div class="meta" id="meta"></div>
+      <h3>本次请求</h3>
+      <pre id="raw"></pre>
+    </div>
+  </section>
+  <section class="card">
+    <h2>接口速查</h2>
+    <p class="note">全部接口都不需要 Key。渠道用 <b>模型名前缀</b> 区分：<code>microsoft/mt</code>、<code>google/mt</code>、<code>volcengine/mt</code>、<code>bilibili/llm</code>；也可用 <code>mt</code> / <code>llm</code> 走默认渠道。</p>
+    <h3>1. 机器翻译（DeepLX 格式，陪读蛙 / Pot / 沉浸式翻译通用）</h3>
+<pre id="c1">curl -s http://127.0.0.1:3100/translate \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Hello world","source_lang":"auto","target_lang":"ZH"}'</pre>
+    <h3>2. 机器翻译（DeepL 官方格式）</h3>
+<pre id="c2">curl -s http://127.0.0.1:3100/v2/translate \
+  -H "Content-Type: application/json" \
+  -d '{"text":["Hello world"],"target_lang":"ZH"}'</pre>
+    <h3>3. 大模型翻译（OpenAI 格式，支持 stream）</h3>
+<pre id="c3">curl -s http://127.0.0.1:3100/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"bilibili/llm","messages":[{"role":"user","content":"Translate into Chinese:\n\nHello world"}]}'
+
+# 也可以直接用官方模型（GET /v1/models 里列出的任意 id，原样透传）
+  -d '{"model":"Index-Translate-9B","messages":[...]}'</pre>
+    <h3>4. 指定渠道（三种写法等价）</h3>
+<pre id="c4">POST /google/translate        # 路径前缀
+POST /translate?channel=google  # 查询参数
+POST /translate  -d '{"text":"hi","target_lang":"ZH","model":"google/mt"}'</pre>
+  </section>
+  <section class="card">
+    <h2>客户端接入</h2>
+    <div class="kv">
+      <div class="muted">陪读蛙 readfrog</div><div>设置 → API 提供商 → DeepLX：接口地址填 <code>http://你的域名/translate</code>；或选 OpenAI 兼容，BaseURL 填 <code>http://你的域名/v1</code>，模型填 <code>bilibili/llm</code></div>
+      <div class="muted">沉浸式翻译</div><div>翻译服务 → DeepLX（自定义）：<code>http://你的域名/translate</code>；或 OpenAI：BaseURL <code>http://你的域名/v1</code>，模型 <code>bilibili/llm</code></div>
+      <div class="muted">Pot / KISS / Bob</div><div>DeepL 自定义接口：<code>http://你的域名/v2/translate</code>，密钥随意填（不校验）</div>
+      <div class="muted">NextChat / LobeChat</div><div>OpenAI 接口地址 <code>http://你的域名/v1</code>，模型 <code>bilibili/llm</code></div>
+    </div>
+    <p class="note">若部署时设置了 <code>ACCESS_TOKEN</code>，请在密钥处填入该令牌（支持 <code>Authorization: Bearer</code> 与 <code>DeepL-Auth-Key</code> 两种写法）。</p>
+  </section>
+</main>
+<footer>本地演示 · 不加载任何第三方资源 · 原文只在本页面与你自己的服务之间传输</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var state = {mode:"mt", meta:null, langs:[]}
+  var el = function(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+  function toast(msg){var t=el("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},1600)}
+  function fillSelect(sel, items, value){sel.innerHTML="";items.forEach(function(it){var o=document.createElement("option");o.value=it.value;o.textContent=it.label;if(it.value===value)o.selected=true;sel.appendChild(o)})}
+  function langLabel(code){
+    var m={"ZH":"简体中文","ZH-HANT":"繁体中文","EN":"英语","JA":"日语","KO":"韩语","FR":"法语","DE":"德语","ES":"西班牙语","RU":"俄语","PT":"葡萄牙语","IT":"意大利语","AR":"阿拉伯语","TH":"泰语","VI":"越南语","ID":"印尼语","TR":"土耳其语","NL":"荷兰语","PL":"波兰语","UK":"乌克兰语","HI":"印地语"};
+    return (m[code]||code)+" ("+code+")"
+  }
+  function languageOptions(includeAuto){
+    var list = []
+    if(includeAuto) list.push({value:"auto",label:"自动检测"})
+    var codes = ["ZH","ZH-HANT","EN","JA","KO","FR","DE","ES","RU","PT","IT","AR","TH","VI","ID","TR","NL","PL","UK","HI"]
+    codes.forEach(function(c){list.push({value:c,label:langLabel(c)})})
+    return list
+  }
+  function channelOptions(){
+    var list=[{value:"",label:"默认渠道"}]
+    if(!state.meta) return list
+    state.meta.channels.forEach(function(ch){
+      var kind = ch.kind==="llm" ? "大模型" : "机器翻译"
+      list.push({value:ch.id,label:ch.label+" · "+kind})
+    })
+    return list
+  }
+  function updateChannelSelect(){
+    if(!state.meta) return
+    var list=[]
+    if(state.mode==="mt"){
+      list.push({value:"",label:"默认渠道（自动兜底）"})
+      state.meta.channels.filter(function(c){return c.kind==="mt"}).forEach(function(c){list.push({value:c.id,label:c.label})})
+    } else if(state.mode==="llm"){
+      list.push({value:"",label:"默认大模型"})
+      ;(state.meta.llm_models||[]).forEach(function(m){
+        var ctx = m.context_length ? " · "+Math.round(m.context_length/1024)+"K 上下文" : ""
+        list.push({value:m.id,label:m.id+ctx})
+      })
+      state.meta.channels.filter(function(c){return c.kind==="llm"}).forEach(function(c){
+        if(!list.some(function(x){return x.value===c.id})) list.push({value:c.id,label:c.label+"（渠道）"})
+      })
+    } else {
+      list.push({value:"",label:"全部机器翻译渠道"})
+    }
+    fillSelect(el("channel"), list, "")
+  }
+  function setStatus(text, kind){
+    var s=el("status");s.textContent=text;s.className = kind==="err"?"pill err":(kind==="ok"?"pill ok":"pill")
+  }
+  function showRaw(obj){el("raw").textContent = typeof obj==="string"? obj : JSON.stringify(obj,null,2)}
+  function renderResult(text, provider, ms){
+    el("out").style.display="block"
+    el("result").textContent = text || "(空)"
+    el("meta").innerHTML = "<span>渠道 <b>"+esc(provider||"-")+"</b></span><span>耗时 <b>"+(ms||0)+" ms</b></span><span>字符 <b>"+(text?text.length:0)+"</b></span>"
+  }
+  function runDeepLX(body, channelId){
+    var url = "/translate" + (channelId? ("?channel="+encodeURIComponent(channelId)) : "")
+    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+  }
+  function runOpenAI(text, target, channelId){
+    var model = !channelId ? "bilibili/llm" : (/^index-/i.test(channelId) ? channelId : channelId+"/llm")
+    var prompt = "Translate the following text into " + target + ". Output only the translation without explanation.\n\n" + text
+    var body = {model:model,messages:[{role:"user",content:prompt}],stream:false,temperature:0}
+    return fetch("/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+  }
+  function translate(){
+    var text = el("src").value.trim()
+    if(!text){toast("请先输入原文");return}
+    var src = el("srcLang").value
+    var tgt = el("tgtLang").value
+    var ch = el("channel").value
+    var t0 = Date.now()
+    el("run").disabled = true
+    setStatus("翻译中…")
+
+    if(state.mode==="compare"){
+      var list = state.meta ? state.meta.channels.filter(function(c){return c.kind==="mt"}) : []
+      if(list.length===0){ el("run").disabled=false; setStatus("没有可用渠道","err"); return }
+      el("out").style.display="block"
+      el("meta").innerHTML = ""
+      el("result").innerHTML = "<table><thead><tr><th>渠道</th><th>结果</th><th>耗时</th></tr></thead><tbody id=\"cmpBody\"></tbody></table>"
+      var body = document.getElementById("cmpBody")
+      var rows = {}
+      list.forEach(function(c){
+        var tr = document.createElement("tr")
+        tr.innerHTML = "<td>"+esc(c.label)+"<br><span class=\"muted\">"+esc(c.id)+"</span></td><td class=\"muted\">排队中…</td><td>-</td>"
+        body.appendChild(tr)
+        rows[c.id] = tr
+      })
+      var pending = list.length
+      list.forEach(function(c){
+        runDeepLX({text:text,source_lang:src,target_lang:tgt}, c.id).then(function(res){
+          var j = res.j || {}
+          var value = j.data || (j.translations && j.translations[0] && j.translations[0].text) || ""
+          var tr = rows[c.id]
+          if(res.ok && value){
+            var via = (j.provider && j.provider !== c.id) ? " <span class=\"pill warn\">兜底：" + esc(j.provider) + "</span>" : ""
+            tr.children[1].innerHTML = esc(value) + via
+            tr.children[2].textContent = (j.elapsed_ms || "-") + " ms"
+          } else {
+            tr.children[1].innerHTML = "<span class=\"pill err\">失败</span> " + esc(j.message || j.error || "")
+            tr.children[2].textContent = "-"
+          }
+        }).catch(function(e){
+          rows[c.id].children[1].innerHTML = "<span class=\"pill err\">网络错误</span> " + esc(String(e))
+        }).then(function(){
+          pending--
+          if(pending===0){ el("run").disabled=false; setStatus("全部完成，耗时 "+(Date.now()-t0)+" ms","ok") }
+        })
+      })
+      return
+    }
+
+    var p = state.mode==="mt" ? runDeepLX({text:text,source_lang:src,target_lang:tgt}, ch) : runOpenAI(text, langLabel(tgt).replace(/ \(.*/,""), ch)
+    p.then(function(res){
+      el("run").disabled=false
+      var j = res.j || {}
+      if(!res.ok){
+        setStatus("失败","err")
+        renderResult("请求失败：" + (j.message || j.error || JSON.stringify(j)), j.provider || "-", Date.now()-t0)
+        showRaw(j)
+        return
+      }
+      var out = ""
+      var provider = ""
+      if(state.mode==="mt"){
+        out = j.data || (j.translations && j.translations[0] && j.translations[0].text) || ""
+        provider = j.provider || ch
+      } else {
+        out = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ""
+        provider = (j.model||"") + " → " + ((state.meta && state.meta.default_llm_channel) || "bilibili")
+      }
+      setStatus("完成","ok")
+      renderResult(out, provider, Date.now()-t0)
+      showRaw(j)
+    }).catch(function(e){
+      el("run").disabled=false
+      setStatus("失败","err")
+      renderResult("网络错误：" + e, "-", Date.now()-t0)
+    })
+  }
+
+  document.querySelectorAll(".tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active")})
+      tab.classList.add("active")
+      state.mode = tab.getAttribute("data-mode")
+      updateChannelSelect()
+      el("out").style.display="none"
+    })
+  })
+  el("run").addEventListener("click", translate)
+  el("copy").addEventListener("click", function(){
+    var text = el("result").textContent
+    if(!text){return}
+    navigator.clipboard.writeText(text).then(function(){toast("已复制")}).catch(function(){toast("复制失败")})
+  })
+  el("swap").addEventListener("click", function(){
+    var a = el("srcLang").value, b = el("tgtLang").value
+    if(a==="auto"){toast("源语言为自动检测，无法互换");return}
+    el("srcLang").value = b; el("tgtLang").value = a
+  })
+  el("src").addEventListener("keydown", function(e){ if((e.metaKey||e.ctrlKey)&&e.key==="Enter"){translate()} })
+
+  fetch("/api/meta").then(function(r){return r.json()}).then(function(meta){
+    state.meta = meta
+    fillSelect(el("srcLang"), languageOptions(true), "auto")
+    fillSelect(el("tgtLang"), languageOptions(false), "ZH")
+    updateChannelSelect()
+    if(meta.auth_required){
+      var b=document.createElement("span");b.className="pill warn";b.textContent="需要访问令牌";
+      document.querySelector(".badges").appendChild(b)
+    }
+  }).catch(function(){
+    fillSelect(el("srcLang"), languageOptions(true), "auto")
+    fillSelect(el("tgtLang"), languageOptions(false), "ZH")
+  })
+})()
+</script>
+</body>
+</html>
