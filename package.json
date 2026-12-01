@@ -3,7 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "译站 Relay：不用 Key 的翻译接口，兼容 OpenAI 与 DeepLX / DeepL 协议",
+  "description": "译站 Relay：不用 API Key 的开源翻译接口，兼容 OpenAI 与 DeepLX / DeepL 协议",
+  "keywords": [
+    "translation",
+    "translator",
+    "openai",
+    "deeplx",
+    "deepl",
+    "machine-translation",
+    "llm",
+    "api",
+    "self-hosted",
+    "docker"
+  ],
+  "homepage": "https://github.com/firice/relay-translate#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/firice/relay-translate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/firice/relay-translate/issues"
+  },
   "main": "server.js",
   "engines": { "node": ">=20.0.0" },
   "scripts": {

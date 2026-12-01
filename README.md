@@ -80,3 +80,7 @@ IMAGE_OWNER=firice docker compose -f docker-compose.ghcr.yml up -d
 ## 免责
 
 本项目只做协议转换，译文由第三方服务提供，作者不对内容准确性负责。如相关权利方有异议，删除对应渠道即可。
+
+## 许可证
+
+MIT License，可自由使用、修改、商用，保留版权声明即可。详见 [LICENSE](LICENSE)。
