@@ -73,6 +73,10 @@ IMAGE_OWNER=firice docker compose -f docker-compose.ghcr.yml up -d
 - 不记录原文，也不记录访问者 IP。
 - 仅供个人学习自用，请遵守各上游服务的条款。
 
+## Star 曲线
+
+[![Star History Chart](https://api.star-history.com/svg?repos=firice/relay-translate&type=Date)](https://star-history.com/#firice/relay-translate&Date)
+
 ## 致谢
 
 感谢 [LINUX DO](https://linux.do) 社区 —— 项目的想法、测试和反馈都来自那里的讨论。
