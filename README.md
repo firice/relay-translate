@@ -4,7 +4,7 @@
 [![stars](https://img.shields.io/github/stars/firice/relay-translate?style=flat-square&color=4f8cff&label=stars&v=2)](https://github.com/firice/relay-translate/stargazers)
 [![forks](https://img.shields.io/github/forks/firice/relay-translate?style=flat-square&color=8b5cf6&label=forks&v=2)](https://github.com/firice/relay-translate/forks)
 [![issues](https://img.shields.io/github/issues/firice/relay-translate?style=flat-square&label=issues&v=2)](https://github.com/firice/relay-translate/issues)
-[![last commit](https://img.shields.io/github/last-commit/firice/relay-translate?style=flat-square&label=last%20commit&v=2)](https://github.com/firice/relay-translate/commits)
+[![last commit](https://img.shields.io/github/last-commit/firice/relay-translate?style=flat-square&label=last%20commit&v=3)](https://github.com/firice/relay-translate/commits)
 [![license](https://img.shields.io/github/license/firice/relay-translate?style=flat-square&color=34d399)](LICENSE)
 [![image](https://img.shields.io/badge/ghcr.io-image-4f8cff?style=flat-square&logo=docker&logoColor=white)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
 [![platform](https://img.shields.io/badge/platform-amd64%20%7C%20arm64-lightgrey?style=flat-square)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
