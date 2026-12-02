@@ -1,6 +1,6 @@
 services:
   relay:
-    image: ghcr.io/${IMAGE_OWNER:-your-name}/relay-translate:${IMAGE_TAG:-latest}
+    image: ghcr.io/${IMAGE_OWNER:-firice}/relay-translate:${IMAGE_TAG:-latest}
     pull_policy: always
     container_name: relay-translate
     restart: unless-stopped

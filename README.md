@@ -1,13 +1,13 @@
 # 译站 Relay
 
-[![build](https://github.com/__REPO_SLUG__/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/__REPO_SLUG__/actions/workflows/docker-publish.yml)
-[![stars](https://img.shields.io/github/stars/__REPO_SLUG__?style=flat-square&color=4f8cff&label=stars)](https://github.com/__REPO_SLUG__/stargazers)
-[![forks](https://img.shields.io/github/forks/__REPO_SLUG__?style=flat-square&color=8b5cf6&label=forks)](https://github.com/__REPO_SLUG__/forks)
-[![issues](https://img.shields.io/github/issues/__REPO_SLUG__?style=flat-square&label=issues)](https://github.com/__REPO_SLUG__/issues)
-[![last commit](https://img.shields.io/github/last-commit/__REPO_SLUG__?style=flat-square&label=last%20commit)](https://github.com/__REPO_SLUG__/commits)
-[![license](https://img.shields.io/github/license/__REPO_SLUG__?style=flat-square&color=34d399)](LICENSE)
-[![image](https://img.shields.io/badge/ghcr.io-image-4f8cff?style=flat-square&logo=docker&logoColor=white)](https://github.com/__REPO_SLUG__/pkgs/container/__REPO_NAME__)
-[![platform](https://img.shields.io/badge/platform-amd64%20%7C%20arm64-lightgrey?style=flat-square)](https://github.com/__REPO_SLUG__/pkgs/container/__REPO_NAME__)
+[![build](https://github.com/firice/relay-translate/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/firice/relay-translate/actions/workflows/docker-publish.yml)
+[![stars](https://img.shields.io/github/stars/firice/relay-translate?style=flat-square&color=4f8cff&label=stars)](https://github.com/firice/relay-translate/stargazers)
+[![forks](https://img.shields.io/github/forks/firice/relay-translate?style=flat-square&color=8b5cf6&label=forks)](https://github.com/firice/relay-translate/forks)
+[![issues](https://img.shields.io/github/issues/firice/relay-translate?style=flat-square&label=issues)](https://github.com/firice/relay-translate/issues)
+[![last commit](https://img.shields.io/github/last-commit/firice/relay-translate?style=flat-square&label=last%20commit)](https://github.com/firice/relay-translate/commits)
+[![license](https://img.shields.io/github/license/firice/relay-translate?style=flat-square&color=34d399)](LICENSE)
+[![image](https://img.shields.io/badge/ghcr.io-image-4f8cff?style=flat-square&logo=docker&logoColor=white)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
+[![platform](https://img.shields.io/badge/platform-amd64%20%7C%20arm64-lightgrey?style=flat-square)](https://github.com/firice/relay-translate/pkgs/container/relay-translate)
 
 不用申请 Key 的翻译接口。几路引擎自动切换，同时讲 **OpenAI 协议** 和 **DeepLX / DeepL 协议**，陪读蛙、沉浸式翻译、Pot 填上地址就能用。
 
@@ -24,7 +24,7 @@ docker compose up -d
 也可以直接拉打包好的镜像：
 
 ```bash
-IMAGE_OWNER=你的GitHub用户名 docker compose -f docker-compose.ghcr.yml up -d
+IMAGE_OWNER=firice docker compose -f docker-compose.ghcr.yml up -d
 ```
 
 > 镜像默认私有，先 `docker login ghcr.io`，或在 GitHub 的 Packages 设置里改成 Public。
