@@ -75,7 +75,12 @@ IMAGE_OWNER=firice docker compose -f docker-compose.ghcr.yml up -d
 
 ## Star 曲线
 
-[![Star History Chart](https://api.star-history.com/svg?repos=firice/relay-translate&type=Date)](https://star-history.com/#firice/relay-translate&Date)
+<a href="https://www.star-history.com/#firice/relay-translate&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=firice/relay-translate&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=firice/relay-translate&type=Date" alt="relay-translate 的 Star 数量变化">
+  </picture>
+</a>
 
 ## 致谢
 
